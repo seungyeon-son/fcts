@@ -41,16 +41,6 @@ const num = (n: number) => String(n).padStart(2, "0");
 const clean = (s: string) => s.replace(/\s+/g, "");
 // ?guide=1 - 아직 안 채운 기여·근거·결과 칸을 점선 자리표시로 보여준다 (기본은 숨김)
 const GuideCtx = React.createContext(false);
-// 줄바꿈(\n)을 블록 단위로 쪼갠다 - pre-line 줄바꿈은 Figma 캡처에서 사라지기 때문
-const Lines = ({ text }: { text: string }) => (
-  <>
-    {text.split("\n").map((l) => (
-      <span key={l} style={{ display: "block" }}>
-        {l}
-      </span>
-    ))}
-  </>
-);
 
 /* ════════════════ frame ════════════════ */
 // 사이트 GNB·푸터·Next 개발 배지는 덱에서 숨긴다
@@ -564,21 +554,87 @@ const Meta = styled.div`
     padding-top: 3px;
   }
 `;
+/* ════════════════ deck config (대표작) ════════════════ */
+// PDF(Figma 2026.11 수정본)에서 덱 구성이 바뀐 부분. 사이트(/works)용 데이터는 지우지 않고 덱에서만 고르거나 숨긴다.
+type DeckCfg = {
+  /** 표지 큰 제목 (없으면 subtitle) */
+  coverTitle?: string;
+  /** 표지 첫 줄에 title을 한 줄로 (둘째 줄은 굵게) */
+  coverLead?: boolean;
+  /** 어떻게 풀었나: 별도 장(slide) · 문제 장 하단(onProblem) · 생략(none) */
+  approach?: "slide" | "onProblem" | "none";
+  /** Key Decision 01 아래 안내문 덮어쓰기 */
+  kdIntro?: string;
+  /** "Key Decision 01 / 02"처럼 총수까지 표기 */
+  kdTotal?: boolean;
+  /** 덱에 넣을 keyDecisions 인덱스 (없으면 전부) */
+  kd?: number[];
+  /** 핵심 결정 두 개를 한 장에 */
+  kdPair?: boolean;
+  /** 덱에 넣을 designHighlights 인덱스 (없으면 전부) */
+  hl?: number[];
+  /** 최종 화면 두 개를 한 장에 */
+  hlPair?: boolean;
+  /** 최종 화면 위에 얹는 설명 카드: designHighlights 인덱스 → keyDecisions[kd].items 중 icon이 일치하는 본문 */
+  callouts?: Record<number, { kd: number; icons: string[] }>;
+  /** 결과 카드 중 덱에 넣을 종류 (없으면 전부) */
+  outcomeKinds?: NonNullable<Project["outcome"]>[number]["kind"][];
+  /** 문제 장 하단 "효과" 카드 [위 문장, 아래 문장] - 덱 전용 */
+  effects?: [string, string][];
+};
+const DECK: Record<string, DeckCfg> = {
+  "lxp-mobile-login": { outcomeKinds: ["plan"] },
+  "global-credit-bank": {
+    kdTotal: true,
+    kdIntro: "아래는 이 서비스를 설계하며 내린 핵심 판단들입니다. 일부는 확정한 결정이고, 일부는 더 나은 방향을 탐색하며 검토한 설계안입니다.",
+    hl: [1, 2],
+    hlPair: true,
+  },
+  "dts-temperature-monitoring": {
+    coverTitle: "DTS Dashboard",
+    approach: "onProblem",
+    kd: [],
+    callouts: { 0: { kd: 1, icons: ["목표", "UX"] } },
+  },
+  "b2b-design-system": {
+    coverTitle: "Design System",
+    coverLead: true,
+    approach: "none",
+    kd: [1, 2],
+    kdPair: true,
+    effects: [
+      ["반복 작업 30% 이상 단축 (팀 피드백 기준)", "단축되는 시간을 중요도 높은 업무에 사용"],
+      ["신규 기능 대응 속도 개선", "개발팀의 수정 의뢰 빈도 감소"],
+      ["디자인-개발 협업 시 불필요한 QA 수정 30% 이상 감소", "협업 효율성 향상"],
+      ["신규 기능 UI 제작 리드타임 단축", "실제 배포 일정 안정화"],
+    ],
+  },
+};
+const cfgOf = (p: Project): DeckCfg => DECK[p.slug] ?? {};
+const LIGHT = "#F8F8F7";
+
 function ProjectTitle({ p, no }: { p: Project; no: number }) {
+  const guide = React.useContext(GuideCtx);
+  const cfg = cfgOf(p);
+  const [lead1, lead2] = p.title.split("\n");
   return (
-    <Body style={{ flexDirection: "row", gap: 100, top: 110 }}>
+    <Body style={{ flexDirection: "row", gap: 90, top: 110 }}>
       <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 120, fontWeight: 800, lineHeight: 1, color: C.gray2, letterSpacing: "-0.04em" }}>{num(no)}</div>
-        <Eyebrow style={{ marginTop: 36 }}>
-          {p.category} · {p.year}
+        <H1 style={{ fontSize: 76, margin: "56px 0 28px", whiteSpace: "nowrap" }}>{cfg.coverTitle ?? p.subtitle}</H1>
+        <Eyebrow>
+          {p.client.split(" (")[0]} · {p.category} · {p.year}
         </Eyebrow>
-        <div style={{ fontSize: 24, fontWeight: 600, color: C.muted, marginBottom: 14 }}>{p.subtitle}</div>
-        <H1><Lines text={p.title} /></H1>
-        {p.heroContext && (
-          <P $size={19} style={{ marginTop: 28 }}>
-            {p.heroContext}
+        {cfg.coverLead && (
+          <P $size={19}>
+            {lead1} {lead2 && <b style={{ color: C.ink }}>{lead2}</b>}
           </P>
         )}
+        {p.heroContext?.split("\n\n").map((para) => (
+          <P key={para} $size={19} style={{ marginTop: 14 }}>
+            {para}
+          </P>
+        ))}
         <div style={{ marginTop: "auto" }}>
           <Rule style={{ marginBottom: 24 }} />
           <Meta>
@@ -587,12 +643,12 @@ function ProjectTitle({ p, no }: { p: Project; no: number }) {
             <span>ROLE</span>
             <span>{p.role}</span>
             <span>KEYWORDS</span>
-            <span>{p.tags.join(" · ")}</span>
+            <span>{p.keywords ?? p.tags.join(" · ")}</span>
           </Meta>
-          <Contribution p={p} />
+          {guide && <Contribution p={p} />}
         </div>
       </div>
-      <div style={{ flex: "0 0 700px", height: "100%" }}>
+      <div style={{ flex: "0 0 800px", height: "100%" }}>
         <Img className="cover" $bg={C.gray2}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={p.coverImage} alt="" />
@@ -603,41 +659,63 @@ function ProjectTitle({ p, no }: { p: Project; no: number }) {
 }
 
 /* ════════════════ project: problem ════════════════ */
-// 숫자가 없는 항목(예: "노드 그래프", "모듈형")은 지표가 아니라 산출물이라 카드에서 빼고 한 줄로 보여준다
-function Metrics({ p, compact }: { p: Project; compact?: boolean }) {
-  const measured = p.metrics.filter((m) => /\d/.test(m.value));
-  const outputs = p.metrics.filter((m) => !/\d/.test(m.value));
+// 설계 산출물·목표를 번호 매긴 카드로. 종류가 바뀌는 카드 위에만 "설계 산출물" / "목표" 라벨을 단다
+function Outputs({ p }: { p: Project }) {
+  const ms = p.metrics;
+  if (!ms.length) return null;
   return (
-    <div>
-    {measured.length > 0 && (
-    <div style={{ display: "grid", gridTemplateColumns: `repeat(${measured.length}, 1fr)`, gap: 20 }}>
-      {measured.map((m) => (
-        <div key={m.label} style={{ background: compact ? C.paper : C.gray, borderRadius: 6, padding: compact ? "22px 24px" : "30px 32px" }}>
-          {m.kind && (
-            <div style={{ fontSize: 13, fontWeight: 700, color: m.kind === "goal" ? C.accent : C.muted, letterSpacing: "0.06em", marginBottom: 10 }}>
-              {m.kind === "goal" ? "목표" : "설계 산출물"}
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${ms.length}, 1fr)`, gap: 20 }}>
+      {ms.map((m, i) => (
+        <div key={m.label}>
+          <div style={{ fontSize: 14, color: C.muted, height: 22, marginBottom: 12 }}>
+            {i === 0 || ms[i - 1].kind !== m.kind ? (m.kind === "goal" ? "목표" : "설계 산출물") : ""}
+          </div>
+          <div style={{ background: LIGHT, borderRadius: 8, padding: "28px 30px", minHeight: 140 }}>
+            <div style={{ fontSize: 19, fontWeight: 700, color: C.ink }}>
+              {i + 1}. {m.label}
             </div>
-          )}
-          <div style={{ fontSize: compact ? 34 : 46, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.1 }}>{m.value}</div>
-          <div style={{ fontSize: compact ? 16 : 18, fontWeight: 600, marginTop: 10 }}>{m.label}</div>
-          {m.sub && !compact && <div style={{ fontSize: 15, color: C.muted, marginTop: 6, lineHeight: 1.5 }}>{m.sub}</div>}
+            {m.sub && <P $size={15.5} style={{ marginTop: 8, paddingLeft: 22, color: C.muted, lineHeight: 1.75 }}>{m.sub}</P>}
+          </div>
         </div>
       ))}
     </div>
-    )}
-    {outputs.length > 0 && (
-      <div style={{ display: "flex", gap: 24, alignItems: "baseline", marginTop: measured.length ? 18 : 0, fontSize: compact ? 15 : 16, color: C.body }}>
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", color: C.muted, flex: "0 0 auto" }}>주요 산출물</span>
-        <span>
-          {outputs.map((m) => `${m.value} - ${m.label}`).join("   ·   ")}
-        </span>
+  );
+}
+function Effects({ list }: { list: [string, string][] }) {
+  return (
+    <div>
+      <div style={{ fontSize: 14, color: C.muted, marginBottom: 16 }}>효과</div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${list.length}, 1fr)`, gap: 20 }}>
+        {list.map(([top, bottom]) => (
+          <div key={top} style={{ background: C.dark, borderRadius: 8, color: "#fff", textAlign: "center" }}>
+            <div style={{ fontSize: 15, padding: "26px 16px", borderBottom: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.85)" }}>{top}</div>
+            <div style={{ fontSize: 19, fontWeight: 600, padding: "24px 16px" }}>{bottom}</div>
+          </div>
+        ))}
       </div>
-    )}
+    </div>
+  );
+}
+function ApproachCards({ p }: { p: Project }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${p.approach.length}, 1fr)`, gap: 28 }}>
+      {p.approach.map((a) => (
+        <div key={a.step} style={{ background: C.gray, borderRadius: 8, padding: "30px 26px", minHeight: 150 }}>
+          <div style={{ fontSize: 19, fontWeight: 700 }}>
+            <span style={{ color: C.line, fontWeight: 500, marginRight: 10 }}>{num(a.step)}</span>
+            {a.title}
+          </div>
+          <P $size={16} style={{ marginTop: 18 }}>
+            {a.desc}
+          </P>
+        </div>
+      ))}
     </div>
   );
 }
 function ProjectProblem({ p }: { p: Project }) {
   const pc = p.problemContext;
+  const cfg = cfgOf(p);
   return (
     <Body>
       <Eyebrow>Problem</Eyebrow>
@@ -661,13 +739,24 @@ function ProjectProblem({ p }: { p: Project }) {
       </div>
       <Evidence p={p} />
       <div style={{ marginTop: "auto" }}>
-        <Metrics p={p} />
+        {cfg.approach === "onProblem" ? (
+          <>
+            <Eyebrow>My Approach</Eyebrow>
+            <H2 style={{ marginBottom: 32 }}>어떻게 풀었나</H2>
+            <ApproachCards p={p} />
+          </>
+        ) : cfg.effects ? (
+          <Effects list={cfg.effects} />
+        ) : (
+          <Outputs p={p} />
+        )}
       </div>
     </Body>
   );
 }
 
 /* ════════════════ project: approach ════════════════ */
+// 왼쪽 큰 그림(유저 저니·VoC 그래프), 오른쪽 STEP 2열
 function ProjectApproach({ p }: { p: Project }) {
   const img = p.journeyImage?.image;
   if (!img) {
@@ -675,55 +764,33 @@ function ProjectApproach({ p }: { p: Project }) {
       <Body>
         <Eyebrow>My Approach</Eyebrow>
         <H2>어떻게 풀었나</H2>
-        <div style={{ margin: "auto 0", display: "grid", gridTemplateColumns: `repeat(${p.approach.length}, 1fr)`, gap: 20 }}>
-          {p.approach.map((a) => (
-            <Card key={a.step} style={{ height: 460 }}>
-              <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.04em", color: a.step === 1 ? C.accent : C.gray2 }}>{num(a.step)}</div>
-              <div style={{ marginTop: "auto", height: 190 }}>
-                <H3 style={{ fontSize: 26, marginBottom: 14 }}>{a.title}</H3>
-                <P $size={18.5}>{a.desc}</P>
-              </div>
-            </Card>
-          ))}
+        <div style={{ margin: "auto 0" }}>
+          <ApproachCards p={p} />
         </div>
-        {p.keyDecisionsIntro && (
-          <P $size={18} style={{ marginTop: 28, color: C.muted }}>
-            {p.keyDecisionsIntro}
-          </P>
-        )}
       </Body>
     );
   }
   return (
     <Body>
       <Eyebrow>My Approach</Eyebrow>
-      <H2 style={{ marginBottom: 36 }}>어떻게 풀었나</H2>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${p.approach.length}, 1fr)`, gap: 16 }}>
-        {p.approach.map((a) => (
-          <div key={a.step} style={{ borderTop: `2px solid ${a.step === 1 ? C.accent : C.dark}`, paddingTop: 18, paddingRight: 12 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: C.muted, letterSpacing: "0.08em" }}>STEP {num(a.step)}</div>
-            <H3 style={{ fontSize: 22, margin: "8px 0 8px" }}>{a.title}</H3>
-            <P $size={img ? 16 : 18}>{a.desc}</P>
-          </div>
-        ))}
-      </div>
-      {img ? (
-        <div style={{ flex: 1, minHeight: 0, marginTop: 36, display: "flex", flexDirection: "column" }}>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <Img>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt="" />
-            </Img>
-          </div>
-          <Caption>{p.journeyImage?.caption}</Caption>
+      <H2>어떻게 풀었나</H2>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", gap: 60, alignItems: "center", marginTop: 40 }}>
+        <div style={{ flex: "0 0 950px", height: 600 }}>
+          <Img>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img} alt="" />
+          </Img>
         </div>
-      ) : (
-        p.keyDecisionsIntro && (
-          <div style={{ marginTop: "auto", background: C.gray, borderRadius: 6, padding: "32px 36px" }}>
-            <P $size={19}>{p.keyDecisionsIntro}</P>
-          </div>
-        )
-      )}
+        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 34, rowGap: 40 }}>
+          {p.approach.map((a) => (
+            <div key={a.step} style={{ borderTop: `2px solid ${C.dark}`, paddingTop: 22 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: C.muted, letterSpacing: "0.08em" }}>STEP {num(a.step)}</div>
+              <H3 style={{ fontSize: 24, margin: "10px 0 12px" }}>{a.title}</H3>
+              <P $size={16}>{a.desc}</P>
+            </div>
+          ))}
+        </div>
+      </div>
     </Body>
   );
 }
@@ -731,49 +798,46 @@ function ProjectApproach({ p }: { p: Project }) {
 /* ════════════════ project: key decision ════════════════ */
 const ItemRow = styled.div`
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 84px 1fr;
   gap: 16px;
-  padding: 14px 0;
+  padding: 18px 0;
   border-top: 1px solid ${C.line};
   & > span:first-child {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     color: ${C.muted};
     letter-spacing: 0.04em;
     padding-top: 4px;
   }
 `;
-const Tradeoff = styled.div`
-  background: ${C.gray};
-  border-left: 3px solid ${C.accent};
-  border-radius: 0 6px 6px 0;
-  padding: 22px 26px;
-`;
-function KeyDecision({ p, k, idx, intro }: { p: Project; k: Project["keyDecisions"][number]; idx: number; intro?: string }) {
-  const total = p.keyDecisions.length;
-  const items = k.items.map((it) => (
-    <ItemRow key={it.icon}>
-      <span>{clean(it.icon)}</span>
-      <P $size={k.image ? 16.5 : 18}>
-        {it.title && <b style={{ color: C.ink }}>{it.title} </b>}
-        {it.body}
-      </P>
-    </ItemRow>
-  ));
-  const tradeoff = k.tradeoff && (
-    <Tradeoff>
-      <Label style={{ marginBottom: 6 }}>고려한 대안과 판단</Label>
-      <P $size={k.image ? 15.5 : 17}>{k.tradeoff}</P>
-    </Tradeoff>
+type KD = Project["keyDecisions"][number];
+const kdLabel = (idx: number, total?: number) => `Key Decision ${num(idx + 1)}${total ? ` / ${num(total)}` : ""}`;
+function KDCards({ k, size = 20.5 }: { k: KD; size?: number }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+      {k.items.map((it, j) => (
+        <Card key={it.icon} style={{ minHeight: 216, padding: "34px 22px 28px" }}>
+          <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.08em", color: j === 2 ? C.accent : C.muted }}>
+            {num(j + 1)}&nbsp;&nbsp;{clean(it.icon)}
+          </div>
+          <Rule style={{ margin: "18px 0 22px" }} />
+          <P $size={size} style={{ color: C.ink }}>
+            {it.title && <b>{it.title} </b>}
+            {it.body}
+          </P>
+        </Card>
+      ))}
+    </div>
   );
+}
+// "고려한 대안과 판단"(tradeoff)은 사이트 상세에만 두고 덱에서는 뺀다 (PDF 기준)
+function KeyDecision({ k, idx, total, intro }: { k: KD; idx: number; total?: number; intro?: string }) {
   const head = (
     <>
-      <Eyebrow>
-        Key Decision {num(idx + 1)} / {num(total)}
-      </Eyebrow>
-      <H2 style={{ fontSize: k.image ? 36 : 40, marginBottom: intro ? 12 : 28 }}>{k.areaTitle}</H2>
+      <Eyebrow>{kdLabel(idx, total)}</Eyebrow>
+      <H2 style={{ marginBottom: intro ? 12 : 28 }}>{k.areaTitle}</H2>
       {intro && (
-        <P $size={16} style={{ color: C.muted, marginBottom: 20 }}>
+        <P $size={17} style={{ color: C.muted, maxWidth: 900, marginBottom: 20 }}>
           {intro}
         </P>
       )}
@@ -782,12 +846,8 @@ function KeyDecision({ p, k, idx, intro }: { p: Project; k: Project["keyDecision
   if (!k.image) {
     return (
       <Body>
-        <Eyebrow>
-          Key Decision {num(idx + 1)} / {num(total)}
-        </Eyebrow>
-        <H2>{k.areaTitle}</H2>
-        <div style={{ margin: "auto 0" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
+        {head}
+        <div style={{ margin: "auto 0", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
           {k.items.map((it, j) => (
             <Card key={it.icon} style={{ minHeight: 340 }}>
               <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.08em", color: j === 2 ? C.accent : C.muted }}>
@@ -801,59 +861,128 @@ function KeyDecision({ p, k, idx, intro }: { p: Project; k: Project["keyDecision
             </Card>
           ))}
         </div>
-        {k.tradeoff && (
-          <div style={{ marginTop: 24 }}>
-            <Tradeoff style={{ padding: "28px 34px" }}>
-              <Label style={{ marginBottom: 8 }}>고려한 대안과 판단</Label>
-              <P $size={18.5}>{k.tradeoff}</P>
-            </Tradeoff>
-          </div>
-        )}
-        </div>
       </Body>
     );
   }
   return (
-    <Body style={{ flexDirection: "row", gap: 72 }}>
-      <div style={{ flex: "0 0 760px", display: "flex", flexDirection: "column" }}>
-        {head}
-        <div>{items}</div>
-        <div style={{ marginTop: "auto", paddingTop: 20 }}>{tradeoff}</div>
-      </div>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <div style={{ flex: 1, minHeight: 0 }}>
-          <Img>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={k.image} alt="" />
-          </Img>
+    <Body>
+      {head}
+      <div style={{ flex: 1, minHeight: 0, display: "flex", gap: 90, marginTop: 20 }}>
+        <div style={{ flex: "0 0 890px", display: "flex", flexDirection: "column" }}>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <Img>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={k.image} alt="" />
+            </Img>
+          </div>
+          {k.imageCaption && <Caption>{k.imageCaption}</Caption>}
         </div>
-        {k.imageCaption && <Caption>{k.imageCaption}</Caption>}
+        <div style={{ flex: 1 }}>
+          {k.items.map((it) => (
+            <ItemRow key={it.icon}>
+              <span>{clean(it.icon)}</span>
+              <P $size={17.5} style={{ color: C.ink }}>
+                {it.title && <b>{it.title} </b>}
+                {it.body}
+              </P>
+            </ItemRow>
+          ))}
+        </div>
       </div>
     </Body>
+  );
+}
+// 그림 없는 핵심 결정 두 개를 반씩 - 오른쪽 반은 바탕을 한 톤 밝게
+function KeyDecisionPair({ ks, start }: { ks: KD[]; start: number }) {
+  return (
+    <>
+      <div style={{ position: "absolute", top: 0, bottom: 0, left: W / 2, right: 0, background: LIGHT }} />
+      <Body style={{ flexDirection: "row", gap: 40, right: PX - 20 }}>
+        {ks.map((k, j) => (
+          <div key={k.areaTitle} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            <Eyebrow>{kdLabel(start + j)}</Eyebrow>
+            <H2 style={{ fontSize: 40, height: 150 }}>{k.areaTitle}</H2>
+            <div style={{ marginTop: 40 }}>
+              <KDCards k={k} size={16} />
+            </div>
+          </div>
+        ))}
+      </Body>
+    </>
   );
 }
 
 /* ════════════════ project: highlight ════════════════ */
 type HL = Project["designHighlights"][number];
+const Callout = styled.div`
+  position: absolute;
+  width: 384px;
+  background: ${C.gray};
+  border-radius: 8px;
+  padding: 30px 26px 34px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  & > div:first-child {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: ${C.accent};
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid ${C.line};
+  }
+`;
 // 최종 화면을 크게 - 이미지가 슬라이드의 주인공, 설명은 위 한 줄
-function Highlight({ h, idx, total }: { h: HL; idx: number; total: number }) {
+function Highlight({ h, idx, notes }: { h: HL; idx: number; notes?: string[] }) {
   return (
-    <Body style={{ top: 104, bottom: 84 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "end", marginBottom: 28 }}>
-        <div>
-          <Eyebrow>
-            Final UI {num(idx + 1)} / {num(total)} · {h.zone}
-          </Eyebrow>
-          <H2 style={{ fontSize: 38 }}>{h.title}</H2>
+    <>
+      <Body style={{ top: 104, bottom: 84 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "end", marginBottom: 28 }}>
+          <div>
+            <Eyebrow>
+              Final UI {num(idx + 1)} · {h.zone}
+            </Eyebrow>
+            <H2 style={{ fontSize: 38 }}>{h.title}</H2>
+          </div>
+          <P $size={18}>{h.desc}</P>
         </div>
-        <P $size={18}>{h.desc}</P>
-      </div>
-      <div style={{ flex: 1, minHeight: 0 }}>
-        <Img $bg={C.gray2}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={h.image} alt="" />
-        </Img>
-      </div>
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <Img $bg={C.gray2}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={h.image} alt="" />
+          </Img>
+        </div>
+      </Body>
+      {notes?.map((n, j) => (
+        <Callout key={n} style={j === 0 ? { left: 52, bottom: 190 } : { right: 60, top: 380 }}>
+          <div>UX</div>
+          <P $size={20} style={{ color: C.ink }}>
+            {n}
+          </P>
+        </Callout>
+      ))}
+    </>
+  );
+}
+function HighlightPair({ list, start }: { list: HL[]; start: number }) {
+  return (
+    <Body style={{ top: 104, bottom: 40, flexDirection: "row", gap: 160 }}>
+      {list.map((h, j) => (
+        <div key={h.title} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          <Eyebrow>
+            Final UI {num(start + j + 1)} · {h.zone}
+          </Eyebrow>
+          <H2 style={{ fontSize: 40, whiteSpace: "nowrap" }}>{h.title}</H2>
+          <P $size={18} style={{ marginTop: 18, minHeight: 62 }}>
+            {h.desc}
+          </P>
+          <div style={{ flex: 1, minHeight: 0, marginTop: 40 }}>
+            <Img $bg={C.gray2}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={h.image} alt="" />
+            </Img>
+          </div>
+        </div>
+      ))}
     </Body>
   );
 }
@@ -876,29 +1005,50 @@ function HighlightsText({ list }: { list: HL[] }) {
 }
 
 /* ════════════════ project: reflection ════════════════ */
+// 결과 카드가 하나면 배운 것·해결하지 못한 것과 한 줄(3칸), 둘 이상이면 2줄(2칸씩). "다음 ITERATION"은 덱에서 뺀다 (사이트에는 유지)
 function Reflection({ p }: { p: Project }) {
   const guide = React.useContext(GuideCtx);
-  const hasOutcome = !!p.outcome?.length || guide;
-  // 측정 계획 카드가 있으면 "다음 ITERATION"과 겹치므로 덱에서는 뺀다 (사이트에는 유지)
-  const refl = p.outcome?.some((o) => o.kind === "plan") ? p.reflection.filter((r) => !/iteration/i.test(r.title)) : p.reflection;
+  const cfg = cfgOf(p);
+  const oc = (p.outcome ?? []).filter((o) => !cfg.outcomeKinds || cfg.outcomeKinds.includes(o.kind));
+  const refl = p.reflection.filter((r) => !/iteration/i.test(r.title));
+  const hasOutcome = oc.length > 0 || guide;
+  const ocCards = oc.map((o) => (
+    <div key={o.title} style={{ background: LIGHT, borderRadius: 8, padding: "34px 30px" }}>
+      <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: "0.06em", color: o.kind === "plan" ? C.accent : C.muted }}>{OUTCOME_LABEL[o.kind]}</div>
+      <div style={{ fontSize: 24, fontWeight: 800, color: C.ink, marginTop: 10, letterSpacing: "-0.02em" }}>{o.title}</div>
+      <P $size={19} style={{ marginTop: 22 }}>
+        {o.body}
+      </P>
+    </div>
+  ));
+  const reflCards = refl.map((r) => (
+    <div key={r.title} style={{ background: /해결하지/.test(r.title) ? C.gray2 : LIGHT, borderRadius: 8, padding: "50px 40px 40px" }}>
+      <H3 style={{ fontSize: 26, marginBottom: 26 }}>{r.title}</H3>
+      <P $size={19}>{r.body}</P>
+    </div>
+  ));
+  const oneRow = oc.length <= 1;
   return (
     <Body>
       <Eyebrow>{hasOutcome ? "Outcome & Reflection" : "Reflection"}</Eyebrow>
-      <H2 style={{ marginBottom: 20 }}>{hasOutcome ? "결과와 회고" : "돌아보며"}</H2>
+      <H2 style={{ marginBottom: 32 }}>{hasOutcome ? "결과와 회고" : "돌아보며"}</H2>
       {p.cardDesc && (
-        <P $size={21} style={{ color: C.ink, maxWidth: 1300, marginBottom: 40 }}>
+        <P $size={21} style={{ color: C.ink, maxWidth: 1400, marginBottom: 56 }}>
           {p.cardDesc}
         </P>
       )}
-      <Outcome p={p} />
-      <div style={{ margin: hasOutcome ? "0" : "auto 0", display: "grid", gridTemplateColumns: `repeat(${refl.length}, 1fr)`, gap: 20 }}>
-        {refl.map((r, i) => (
-          <Card key={r.title} style={{ minHeight: hasOutcome ? 0 : 380, borderTop: `3px solid ${i === 0 ? C.accent : C.dark}`, borderRadius: "0 0 8px 8px" }}>
-            <H3 style={{ fontSize: 26, marginBottom: 20 }}>{r.title}</H3>
-            <P $size={20}>{r.body}</P>
-          </Card>
-        ))}
-      </div>
+      {!oc.length && guide && <Outcome p={p} />}
+      {oneRow ? (
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${oc.length + refl.length}, 1fr)`, gap: 20 }}>
+          {ocCards}
+          {reflCards}
+        </div>
+      ) : (
+        <>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${oc.length}, 1fr)`, gap: 20, marginBottom: 24 }}>{ocCards}</div>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${refl.length}, 1fr)`, gap: 20 }}>{reflCards}</div>
+        </>
+      )}
     </Body>
   );
 }
@@ -993,22 +1143,37 @@ function buildSlides(): SlideDef[] {
 
   deep.forEach((p, i) => {
     const sec = `${num(i + 1)}  ${p.subtitle}`;
+    const cfg = cfgOf(p);
     pages[p.slug] = list.length + 1;
     list.push({ key: `${p.slug}-t`, section: sec, bg: C.gray, node: <ProjectTitle p={p} no={i + 1} /> });
     list.push({ key: `${p.slug}-p`, section: sec, node: <ProjectProblem p={p} /> });
-    list.push({ key: `${p.slug}-a`, section: sec, node: <ProjectApproach p={p} /> });
-    p.keyDecisions.forEach((k, j) =>
-      list.push({
-        key: `${p.slug}-k${j}`,
-        section: sec,
-        node: <KeyDecision p={p} k={k} idx={j} intro={j === 0 && p.journeyImage?.image ? p.keyDecisionsIntro : undefined} />,
-      })
-    );
-    const withImg = p.designHighlights.filter((h) => h.image);
-    const noImg = p.designHighlights.filter((h) => !h.image);
-    withImg.forEach((h, j) =>
-      list.push({ key: `${p.slug}-h${j}`, section: sec, bg: C.gray, node: <Highlight h={h} idx={j} total={withImg.length} /> })
-    );
+    if ((cfg.approach ?? "slide") === "slide") list.push({ key: `${p.slug}-a`, section: sec, node: <ProjectApproach p={p} /> });
+    const kds = (cfg.kd ?? p.keyDecisions.map((_, j) => j)).map((j) => p.keyDecisions[j]);
+    if (cfg.kdPair) {
+      for (let j = 0; j < kds.length; j += 2)
+        list.push({ key: `${p.slug}-k${j}`, section: sec, node: <KeyDecisionPair ks={kds.slice(j, j + 2)} start={j} /> });
+    } else {
+      kds.forEach((k, j) =>
+        list.push({
+          key: `${p.slug}-k${j}`,
+          section: sec,
+          node: <KeyDecision k={k} idx={j} total={cfg.kdTotal ? kds.length : undefined} intro={j === 0 ? cfg.kdIntro ?? p.keyDecisionsIntro : undefined} />,
+        })
+      );
+    }
+    const hls = (cfg.hl ?? p.designHighlights.map((_, j) => j)).map((j) => p.designHighlights[j]);
+    const withImg = hls.filter((h) => h.image);
+    const noImg = hls.filter((h) => !h.image);
+    if (cfg.hlPair) {
+      for (let j = 0; j < withImg.length; j += 2)
+        list.push({ key: `${p.slug}-h${j}`, section: sec, bg: C.gray, node: <HighlightPair list={withImg.slice(j, j + 2)} start={j} /> });
+    } else {
+      withImg.forEach((h, j) => {
+        const co = cfg.callouts?.[j];
+        const notes = co && p.keyDecisions[co.kd]?.items.filter((it) => co.icons.includes(clean(it.icon))).map((it) => it.body);
+        list.push({ key: `${p.slug}-h${j}`, section: sec, bg: C.gray, node: <Highlight h={h} idx={j} notes={notes} /> });
+      });
+    }
     if (noImg.length) list.push({ key: `${p.slug}-ht`, section: sec, node: <HighlightsText list={noImg} /> });
     list.push({ key: `${p.slug}-r`, section: sec, node: <Reflection p={p} /> });
   });
