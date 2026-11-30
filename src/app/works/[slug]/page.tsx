@@ -1178,15 +1178,19 @@ export default function WorkDetailPage({ params }: { params: Promise<{ slug: str
               </CardGrid>
             </div>
           )}
-          <SectionLabel>Reflection</SectionLabel>
-          <ReflectionGrid>
-            {project.reflection.map((r, i) => (
-              <ReflectionItem key={i}>
-                <div className="title">{r.title}</div>
-                <p>{r.body}</p>
-              </ReflectionItem>
-            ))}
-          </ReflectionGrid>
+          {project.reflection.length > 0 && (
+            <>
+              <SectionLabel>Reflection</SectionLabel>
+              <ReflectionGrid>
+                {project.reflection.map((r, i) => (
+                  <ReflectionItem key={i}>
+                    <div className="title">{r.title}</div>
+                    <p>{r.body}</p>
+                  </ReflectionItem>
+                ))}
+              </ReflectionGrid>
+            </>
+          )}
         </Container>
       </Section>
 

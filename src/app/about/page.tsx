@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import styled from "styled-components";
+import { career, careerLabel, domain, headline, intro, skills } from "@/data/profile";
 import { theme } from "@/styles/theme";
 import { Container } from "@/styles/styled";
 import { projects } from "@/data/projects";
@@ -82,6 +83,29 @@ const ProfileHeadline = styled.h2`
   letter-spacing: -0.6px;
   color: #0f0f0e;
   margin-bottom: 48px;
+`;
+const CareerList = styled.ul`
+  list-style: none;
+  max-width: 640px;
+  margin: 0 0 28px;
+  padding: 20px 24px;
+  background: #f7f7f5;
+  border-radius: 12px;
+  display: grid;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #3a3a37;
+  li span {
+    display: block;
+    font-size: 13px;
+    color: #8a8a86;
+  }
+  li b {
+    color: #0f0f0e;
+    font-weight: 700;
+    margin-right: 6px;
+  }
 `;
 const ProfileMeta = styled.div`
   font-size: 15px;
@@ -349,18 +373,7 @@ const CtaContact = styled.a`
 `;
 
 /* ── Data ── */
-const skills = [
-  "Figma",
-  "Adobe Illustrator",
-  "Framer",
-  "HTML/CSS",
-  "React",
-  "Git",
-  "UX Research",
-  "Design System",
-  "Prototyping",
-  "AutoCAD",
-];
+
 
 const values = [
   {
@@ -502,22 +515,33 @@ export default function AboutPage() {
       <section style={{ paddingBottom: "80px" }}>
         <Container>
           <ProfileHeadline>
-            화면을 만들기 전에,
+            {headline[0]}
             <br />
-            구조를 먼저 설계합니다.
+            {headline[1]}
           </ProfileHeadline>
           <NameRow>
             <NameText>손승연</NameText>
             <RoleText>Product Designer</RoleText>
           </NameRow>
           <ProfileMeta>
-            <b>6년차</b> B2B SaaS / B2C Service / Web Service
+            <b>{careerLabel()}</b> {domain}
           </ProfileMeta>
           <ProfileDesc>
-            산업용 IoT 대시보드부터 글로벌 에듀테크 서비스까지, 저는 늘 한 가지를 먼저 묻습니다. <br /> “이 사용자는
-            지금 무엇을 판단해야 하는가.” 복잡한 정보를 사용자가 이해하는 순서로 다시 짜고, 디자인 시스템으로 팀이 같은
-            기준 위에서 만들게 합니다. 만든 화면이 개발과 운영에서도 그대로 쓰이도록 시스템까지 같이 만듭니다.
+            {intro.map((l) => (
+              <React.Fragment key={l}>
+                {l}
+                <br />
+              </React.Fragment>
+            ))}
           </ProfileDesc>
+          <CareerList>
+            {career.map((c) => (
+              <li key={c.period}>
+                <span>{c.period}</span>
+                <b>{c.org}</b> {c.team}
+              </li>
+            ))}
+          </CareerList>
           <SkillsRow>
             {skills.map((s) => (
               <Skill key={s}>{s}</Skill>
@@ -553,9 +577,7 @@ export default function AboutPage() {
       <Closing>
         <Container>
           <ClosingText>
-            긴 포트폴리오를 읽어 주셔서 감사합니다.
-            <br />
-            더 궁금한 내용이 있다면 면접에서 더 자세히 말씀드리겠습니다.
+            읽어 주셔서 감사합니다.
           </ClosingText>
         </Container>
       </Closing>

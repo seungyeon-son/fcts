@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styled, { css } from "styled-components";
+import { careerLabel } from "@/data/profile";
 import { theme } from "@/styles/theme";
 import { caseStudies } from "@/data/projects";
 import { researchPosts } from "@/data/posts";
@@ -594,7 +595,7 @@ export default function Home() {
           {SHOW_HOME_INTRO && (
             <IntroBlock>
               <div>
-                <IntroTitle>안녕하세요, 6년차 Product Designer 손승연입니다.</IntroTitle>
+                <IntroTitle>안녕하세요, {careerLabel()} Product Designer 손승연입니다.</IntroTitle>
                 <IntroDesc>복잡한 정보를 사용자의 멘탈모델로 번역하고, 화면을 넘어 작동하는 시스템을 설계합니다.</IntroDesc>
               </div>
               <ViewMoreBtn href="/about">

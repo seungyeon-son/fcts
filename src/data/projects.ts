@@ -8,6 +8,14 @@ export type Project = {
   tags: string[];
   year: string;
   role: string;
+  /** 덱 표지·요약 슬라이드의 KEYWORDS 줄 (예: "UX · Mobile App · VoC 수집 도구") */
+  keywords?: string;
+  /** Other Works 한 장 요약 본문. 없으면 problemContext.coreChallengeDetail을 쓴다 */
+  summary?: string;
+  /** Other Works 요약의 '핵심 결정' 목록. 없으면 keyDecisions[].areaTitle을 쓴다 */
+  summaryDecisions?: string[];
+  /** Other Works 요약 슬라이드 오른쪽 목업 이미지 */
+  summaryImage?: string;
   /** kind: "result"=실제 설계 산출물, "goal"=목표치(아직 측정 전) */
   metrics: { value: string; label: string; sub?: string; kind?: "result" | "goal" }[];
   coverImage?: string;
@@ -70,7 +78,8 @@ export const projects: Project[] = [
     client: "UBION (코스모스 LXP)",
     tags: ["UX", "Mobile App", "VoC", "Auth"],
     year: "2026",
-    role: "UX Designer (개선 건 화면 플로우 기획·UI 디자인)",
+    role: "Designer (개선 건 화면 플로우 기획, UI 디자인)",
+    keywords: "UX · Mobile App · VoC 수집 도구",
     // 아래 세 칸은 채우면 덱에 나타나고, 비어 있으면 숨겨집니다 (/portfolio-deck?guide=1 로 자리 미리보기)
     contribution: {
       team: "단독 진행 · 개발자에게 이관 (출시 전)",
@@ -86,19 +95,16 @@ export const projects: Project[] = [
     evidence: [
       {
         source: "통합 피드백 DB",
-        scale: "4개 채널 815건",
         finding: "가장 많은 로딩·파일 문제(222건)는 서버 영역이었고, 스토어 리뷰 71건 중 13건(18%)이 로그인·학교 선택 문제였습니다.",
         decision: "맡은 로그인 개선이 디자인으로 풀 수 있는 가장 큰 문제임을 확인",
       },
       {
         source: "실제 앱으로 경로 재현",
-        scale: "진입 경로 4개",
         finding: "원인과 상관없이 로그인이 풀리면, 로그아웃 · 계정 추가 · 세션 만료 모두 학교부터 다시 고르는 첫 화면으로 돌아갔습니다.",
         decision: "원인은 개발에 맡기고, 풀린 뒤 다시 들어오는 비용을 플로우로 줄이기",
       },
       {
         source: "실제 앱으로 로그인 재현",
-        scale: "학교·아이디·비밀번호 한 화면",
         finding: "학교가 자유 입력이라, 없는 학교명을 넣어도 로그인 버튼을 누르기 전까지 알 수 없었습니다.",
         decision: "학교 선택을 별도 단계로 떼고 검색 목록에서 고른 것만 확정",
       },
@@ -116,32 +122,41 @@ export const projects: Project[] = [
       },
     ],
     heroContext:
-      "대학이 쓰는 학습 플랫폼의 모바일 앱을 운영하면서 개선합니다. 무엇이 문제인지는 쌓인 피드백에서 확인하고, 고친 뒤에는 같은 도구로 다시 확인하는 루프를 만들고 있습니다. 첫 개선 건인 로그인은 디자인을 마쳤고 출시 전입니다.",
+      "학습 경험 플랫폼 LXP(Learning Experience Platform)의 모바일 앱을 운영하면서 개선했습니다.\n\nLXP는 학교나 회사에서 온라인 강의, 과제, 시험을 한 번에 해결할 수 있도록 만든 AI 기반 스마트 교육 플랫폼으로, 학생이나 직원이 각자에게 필요한 강의를 쉽게 추천받고, 모르는 내용은 AI 튜터에게 물어보며 공부할 수 있도록 도와주는 서비스입니다.\n\n지난 2개 학기 동안 쌓인 VoC를 분석하여 무엇이 문제인지, 어떤 우선 순위로 개선해야 하는지를 결정하여 화면 개선을 진행했습니다.",
     metrics: [
       {
         value: "815건",
         kind: "result",
-        label: "흩어진 피드백을 하나의 DB로",
+        label: "흩어진 피드백 815건을 하나의 DB로 수집",
         sub: "앱 내 문의·구글플레이·App Store·슬랙 4개 채널 통합 (2026.10 기준)",
       },
-      { value: "3가지", kind: "result", label: "로그아웃 경로별 재진입 설계", sub: "로그아웃 · 계정 추가 · 세션 만료를 서로 다른 흐름으로" },
-      { value: "3단계", kind: "result", label: "저장 범위별 동의", sub: "저장 없음 · 자동 로그인 · 생체인증" },
+      {
+        value: "3가지",
+        kind: "result",
+        label: "로그아웃 경로별 재진입 설계",
+        sub: "로그아웃되는 경로를 분리\n1. 의도된 로그아웃   2. 계정 추가 시 로그아웃   3. 세션 만료로 인한 로그아웃",
+      },
+      { value: "3단계", kind: "result", label: "개인정보 저장 동의 절차 추가", sub: "저장 없음 · 자동 로그인 · 생체인증" },
     ],
     problemContext: {
       domain: "도메인 맥락",
       domainDetail:
-        "코스모스 LXP는 대학이 쓰는 학습 경험 플랫폼입니다. 웹이 기본이고 모바일 앱을 함께 운영합니다. 앱 전체는 담당 디자이너가 따로 있고, 저는 2026년 8월부터 앱 개선 건의 화면 플로우 기획과 UI 디자인을 맡고 있습니다.",
+        "코스모스 LXP는 대학이 쓰는 학습 경험 플랫폼입니다. 웹이 기본이고 모바일 앱을 함께 운영합니다. 웹과 앱 담당 디자이너가 각각 따로 있고, 저는 2026년 8월부터 앱 개선 건의 화면 플로우 기획과 UI 디자인을 맡고 있습니다.",
       domainContextExtra:
-        "앱스토어와 구글플레이에는 불만 리뷰가 쌓이고 있었지만, 피드백이 네 곳에 흩어져 있어 무엇을 먼저 고칠지 판단할 근거가 없었습니다. 그래서 흩어진 피드백을 같은 형식으로 정리해 하나의 노션 DB에 모으는 수집 도구부터 만들었습니다.",
+        "앱스토어와 구글플레이, PM이 전달해주는 현장목소리, 앱내 리뷰에는 불만이 쌓이고 있었지만, 피드백이 네 곳에 흩어져 있어 무엇을 먼저 고칠지 판단할 근거가 없었습니다. 그래서 흩어진 피드백을 같은 형식으로 정리하고 분석하고자, 하나의 노션 DB에 모으는 수집 도구부터 만들었습니다.",
       coreChallenge: "핵심 페인포인트",
       coreChallengeDetail:
-        "\"로그인을 새로운 시선으로 개선해 달라\"는 요청을 받았지만, 오래 그대로 있던 화면이라 어디가 문제인지 아무도 정하지 못한 상태였습니다. 로그인 관련 피드백 46건을 다시 나눠 보니 로그인이 안 되는 경우가 24건으로 가장 많았지만, 서버 오류·캐시 삭제 같은 개발 쪽 원인이라 화면으로 없앨 수는 없었습니다. 그다음은 원하지 않을 때 로그인이 풀리는 경우 9건, 학교를 고르지 못하는 경우 6건이었고, 이 둘은 이어져 있었습니다. 로그인이 풀리면 학교부터 다시 골라야 했고, 그 학교 선택에서 다시 막혔습니다.",
+        "\"로그인을 새로운 시선으로 개선해 달라\"는 요청을 받았지만, 오래 그대로 있던 화면이라 어디가 문제인지 아무도 정하지 못한 상태였습니다. 로그인 관련 피드백 46건을 다시 나눠 보니 로그인이 안 되는 경우가 24건으로 가장 많았지만, 서버 오류·캐시 삭제 같은 개발 쪽 원인이라 화면으로 없앨 수는 없었습니다. 그 다음은 원하지 않을 때 로그인이 풀리는 경우 9건, 과제를 처리하지 못하는 경우가 6건이었는데, 알고 보니 이 두가지 원인은 이어져 있었습니다. 서버오류로 로그인이 풀리면 학교부터 다시 골라야 했고 처리 중이던 과제 화면 진입부터 다시 돌아가야 했습니다.",
     },
     approach: [
-      { step: 1, title: "피드백 수집", desc: "앱 내 문의·스토어 리뷰·슬랙을 하나의 노션 DB로 모으는 도구 제작" },
-      { step: 2, title: "과제 검증", desc: "맡은 로그인 개선이 맞는 순서인지 확인. 서버 영역(로딩)을 빼면 디자인으로 풀 수 있는 1순위" },
-      { step: 3, title: "문제 재정의", desc: "로그인 화면이 아니라 '어떤 경로로 로그아웃되어 오는가'를 기준으로" },
-      { step: 4, title: "설계", desc: "경로별 재진입 · 학교 선택 A/B안 · 저장 범위별 동의 3단계" },
+      {
+        step: 1,
+        title: "피드백 수집",
+        desc: "앱 내 문의·스토어 리뷰 등을 하나의 노션 DB로 수집해 가공하는 봇 제작 (CLAUDE)\n(흩어진 피드백 815건: 앱 내 문의 · 구글플레이 · App Store · PM이 전달하는 대학 현장 의견)",
+      },
+      { step: 2, title: "개선 요청 건 검증", desc: "맡은 로그인 개선이 맞는 순서인지 확인. 서버 영역(개발이슈)을 빼면 디자인으로 풀 수 있는 1순위가 맞다는 판단." },
+      { step: 3, title: "문제 재정의", desc: "로그인 화면 개선이 아니라 '어떤 경로로 로그아웃되어 로그인 화면으로 오는가'를 기준으로 분기" },
+      { step: 4, title: "디자인", desc: "경로별 재진입 · 학교 선택 A/B안 · 정보 수집 동의 추가" },
       { step: 5, title: "재확인 계획", desc: "출시 후 같은 피드백 DB로 로그인 관련 불만 변화 확인" },
     ],
     journeyImage: {
@@ -154,7 +169,7 @@ export const projects: Project[] = [
     keyDecisions: [
       {
         area: "영역 1",
-        areaTitle: "같은 첫 화면으로 가던 세 경로를 나눴다",
+        areaTitle: "같은 첫 화면으로 가던 세 경로를 분리했다",
         items: [
           {
             icon: "현황",
@@ -184,7 +199,7 @@ export const projects: Project[] = [
       },
       {
         area: "영역 2",
-        areaTitle: "학교는 한 번만 묻고, 그 한 번은 따로 뗐다",
+        areaTitle: "학교는 한 번만 묻고, 로그인 플로우와 나눴다",
         items: [
           {
             icon: "현황",
@@ -215,7 +230,7 @@ export const projects: Project[] = [
       },
       {
         area: "영역 3",
-        areaTitle: "편해지는 만큼 무엇을 저장하는지 알리는 동의 3단계",
+        areaTitle: "자동 로그인과 생체인증을 위한 권한 설정 팝업 추가",
         items: [
           {
             icon: "현황",
@@ -253,7 +268,7 @@ export const projects: Project[] = [
       },
       {
         zone: "Re-entry",
-        title: "처음 온 사람과 다시 온 사람을 다르게",
+        title: "재 로그인 시에 선택한 학교 유지",
         desc: "처음엔 학교부터 고르고, 세션이 만료되면 저장된 계정 카드로, 다시 로그인할 땐 학교를 유지한 채 들어옵니다.",
         image: "/img/works/lxp2.svg",
       },
@@ -261,11 +276,11 @@ export const projects: Project[] = [
     reflection: [
       {
         title: "배운 것",
-        body: "오래 그대로 있던 화면일수록 팀 안에서는 문제가 보이지 않습니다. 화면보다 데이터와 상황을 먼저 다시 보자, '로그인 화면'이라는 질문이 '로그아웃 경로'라는 질문으로 바뀌었습니다.",
+        body: "오래 그대로 있던 화면일수록 팀 안에서는 문제가 보이지 않습니다. 화면보다 데이터와 상황을 먼저 다시 보며 '로그인 화면'이라는 질문이 '로그아웃 경로'라는 질문으로 바뀌었습니다.",
       },
       {
         title: "해결하지 못한 것",
-        body: "사용자 테스트 시나리오(\"며칠 뒤 앱을 열었더니 로그아웃되어 있습니다. 다시 로그인해 보세요\")는 설계했지만 실제 테스트는 하지 못했고, 개선 전후를 비교할 이벤트 계측도 이번 우선순위에서 빠졌습니다.",
+        body: "사용자 테스트 시나리오(며칠 뒤 앱을 열었더니 로그아웃되어 있습니다. 다시 로그인해 보세요)는 설계했지만 실제 테스트는 하지 못했고, 개선 전후를 비교할 이벤트 계측도 이번 우선순위에서 빠졌습니다.",
       },
       {
         title: "다음 ITERATION",
@@ -284,7 +299,12 @@ export const projects: Project[] = [
     client: "UBION (코스모스 LXP)",
     tags: ["UX", "AI", "Chatbot", "CSS"],
     year: "2026",
-    role: "UX Designer (화면 재기획 · UI 디자인 · 스타일 구현)",
+    role: "Designer (화면 재기획 · UI 디자인 · 스타일 구현)",
+    keywords: "Design System · Design · Publishing · Figma",
+    summary:
+      "CX팀에서는 사용자가 자주 묻는 질문의 데이터를 기반으로 챗봇을 만들고자 하는 니즈가 있었고, 내부적으로 프로토타입을 제작했습니다. 프로토타입에는 '매뉴얼을 담은 챗봇'과 '매뉴얼 바로가기 모음'이 섞여 있었습니다. 사용자가 매뉴얼을 직접 읽기보다 채팅창에서 해당 메뉴로 가는 바로가기를 제시하거나 매뉴얼을 줄글이 아닌 이미지로 제공해야 하고, 장기적으로는 AI 챗봇의 기능이 고도화되어야 한다는 내부 판단에 따라 채팅 기능을 중심으로 화면을 재구성했습니다.",
+    summaryImage: "/img/works/cx-summary.jpg",
+    summaryDecisions: ["첫 시선을 매뉴얼 메뉴에서 질문으로", "대화는 앞으로, 답할 수 없는 질문은 사람(CX팀 소통창구)에게"],
     heroContext:
       "코스모스 LXP 안에서 동작하는 AI 도움말 챗봇입니다. CX팀의 기획안과 프로토타입을 받아 첫 화면을 다시 구성했고, 기존 React 소스에 스타일(CSS)을 직접 입혀 출시했습니다. 지금은 2개 학교에서 시범 운영 중입니다.",
     metrics: [
@@ -392,6 +412,56 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "lxp-smart-attendance",
+    title: "데스크톱 표를 그대로 줄여 쓰던 스마트출석부를,\n모바일에서 실제로 하는 일만 남긴 화면 개선안",
+    subtitle: "코스모스 LXP 스마트 출석부",
+    cardDesc: "데스크톱 표를 그대로 줄여 쓰던 모바일 출석부를, 교강사가 실제로 하는 일(오늘 출결 확인·수정, 학습자 현황 조회) 중심으로 다시 짠 화면 개선안",
+    coverImage: "/img/works/attendance-summary.jpg",
+    category: "B2C UX Service",
+    client: "UBION (코스모스 LXP)",
+    tags: ["UX", "Mobile App", "Redesign"],
+    year: "2026",
+    role: "Designer (화면 재기획 · UI 디자인 · 스타일 구현)",
+    keywords: "Design System · Design · Figma",
+    summaryImage: "/img/works/attendance-summary.jpg",
+    summary:
+      "기존 모바일 화면은 검색·버튼·설명이 첫 화면의 절반 이상을 차지해, 출결 데이터를 한눈에 파악하기 어려웠습니다. 14건의 문제를 세 원인(표를 그대로 축소, 도구가 데이터보다 먼저 노출, 모바일 주 과업 미정)으로 묶고, 교강사의 주 과업을 \"오늘 출결 확인/수정\"과 \"학습자 현황 조회\"로 정의했습니다. 이 기준으로 화면 개선안 3종(학습자 카드형, 차시 중심형, 압축 테이블형)을 만들어 비교했고, 내부 비교 리뷰를 거쳐 학습자 카드형으로 적용되게 했습니다.",
+    metrics: [
+      { value: "14건", kind: "result", label: "기존 화면의 문제 정리", sub: "세 가지 원인으로 묶음" },
+      { value: "3종", kind: "result", label: "화면 개선안 비교", sub: "학습자 카드형 · 차시 중심형 · 압축 테이블형" },
+    ],
+    problemContext: {
+      domain: "도메인 맥락",
+      domainDetail:
+        "스마트 출석부는 코스모스 LXP에서 교강사가 출결을 확인하고 처리하는 화면입니다. 모바일에서는 데스크톱 표를 그대로 줄여 쓰고 있었습니다.",
+      coreChallenge: "핵심 페인포인트",
+      coreChallengeDetail:
+        "기존 모바일 화면은 검색·버튼·설명이 첫 화면의 절반 이상을 차지해, 출결 데이터를 한눈에 파악하기 어려웠습니다.",
+    },
+    approach: [
+      { step: 1, title: "문제 정리", desc: "기존 모바일 화면의 문제 14건을 정리" },
+      { step: 2, title: "원인 묶기", desc: "표를 그대로 축소 · 도구가 데이터보다 먼저 노출 · 모바일 주 과업 미정" },
+      { step: 3, title: "주 과업 정의", desc: "교강사의 주 과업을 '오늘 출결 확인/수정'과 '학습자 현황 조회'로" },
+      { step: 4, title: "개선안 비교", desc: "학습자 카드형 · 차시 중심형 · 압축 테이블형 3종을 만들어 비교" },
+      { step: 5, title: "리뷰·적용", desc: "내부 비교 리뷰를 거쳐 학습자 카드형으로 적용" },
+    ],
+    keyDecisions: [
+      { area: "영역 1", areaTitle: "모바일에서의 주 과업 중심으로 기능 축소하기", items: [] },
+      { area: "영역 2", areaTitle: "데이터를 먼저 보이게 하기", items: [] },
+      { area: "영역 3", areaTitle: "간편 출결 처리를 위해 일괄 처리 기능 및 미처리만 보기 필터 추가", items: [] },
+      { area: "영역 4", areaTitle: "교수자 편의를 위해 출석처리 현황과 세부 리스트 제공하기", items: [] },
+    ],
+    designHighlights: [
+      {
+        zone: "AS-IS / TO-BE",
+        title: "표 대신 학습자 카드로",
+        desc: "검색·버튼이 먼저 보이던 표 화면을, 날짜와 출결 현황을 위에 두고 학습자별로 바로 처리하는 카드형으로 바꿨습니다.",
+        image: "/img/works/attendance-summary.jpg",
+      },
+    ],
+    reflection: [],
+  },
+  {
     slug: "global-credit-bank",
     title: "언어·결제 장벽을 넘도록 설계한\n외국인 학습자 학위 취득 플랫폼",
     subtitle: "UBION 글로벌 학점은행제",
@@ -402,7 +472,8 @@ export const projects: Project[] = [
     client: "UBION (글로벌 학점은행제)",
     tags: ["UX", "B2C", "i18n", "Web"],
     year: "2026",
-    role: "UX Designer (디자인 기획·UX·디자인 시스템·퍼블리싱)",
+    role: "Designer (디자인 기획·UX·디자인 시스템·퍼블리싱)",
+    keywords: "UX · B2C · IA · User Journey Map · Web",
     // 아래 세 칸은 채우면 덱에 나타나고, 비어 있으면 숨겨집니다 (/portfolio-deck?guide=1 로 자리 미리보기)
     contribution: {
       team: "기획자 · 개발자 · 나(디자인 · 디자인 기획 · 퍼블리싱)",
@@ -423,13 +494,13 @@ export const projects: Project[] = [
       },
       {
         source: "국내·해외 로우 데이터 + 인터뷰",
-        scale: "K-MOOC · 해외사업부 · 재외교포·유학생",
+        scale: "K-MOOC · 해외사업부 · 유학생",
         finding: "경쟁 서비스 분석과 데스크 리서치를 더해 보니 언어 · 입학 절차 · 결제 · 수료 인증 네 곳에서 반복해 막혔습니다.",
         decision: "5개 페르소나와 4대 장벽으로 정리하고, 전환을 직접 막는 언어·결제를 먼저",
       },
       {
         source: "직접 유지보수하는 국내 서비스",
-        scale: "K-MOOC 유지보수 디자이너",
+        scale: "K-MOOC",
         finding: "화면은 한국어 전용이고 결제는 원화·국내 카드만 지원해, 그대로 열면 해외 학습자는 결제에서 멈출 구조였습니다.",
         decision: "거주국 기준으로 언어·결제 수단을 바꿔 보여주는 흐름 설계",
       },
@@ -447,7 +518,7 @@ export const projects: Project[] = [
       },
     ],
     heroContext:
-      "외국인 학습자는 서비스를 처음 알게 된 순간부터 학위를 받을 때까지 9단계를 거칩니다. 그중 어디서도 한국어나 결제 때문에 멈추지 않도록 흐름을 설계했습니다.",
+      "유비온 글로벌 학점은행제는 학점은행제 이수 과정과 학점 인정 절차를 한 곳에서 안내하고 신청까지 이어 주는 외국인 학습자 학위 취득 플랫폼입니다. 복잡한 학점 인정 흐름을 학습자가 헷갈리지 않고 따라갈 수 있도록 준비, 학습, 안내의 세 단계로 정보 체계를 나누고, 디자인 시스템으로 화면 전반에 일관성을 주었습니다.\n\n외국인 학습자는 서비스를 처음 알게 된 순간부터 학위를 받을 때까지 9단계를 거칩니다. 그중 어디서도 한국어나 결제 때문에 멈추지 않도록 흐름을 설계했습니다.",
     metrics: [
       {
         value: "9단계",
@@ -455,7 +526,7 @@ export const projects: Project[] = [
         label: "인지→학위 End-to-End 여정 설계",
         sub: "5개 언어 · 5종 결제수단 · 4개 사용자 티어를 하나의 흐름으로 통합 설계",
       },
-      { value: "≥40%", kind: "goal", label: "가입 → 결제 전환율", sub: "언어·결제 장벽 해소 기준 · 출시 후 측정 예정" },
+      { value: "≥40%", kind: "goal", label: "가입 → 결제 전환율 증대", sub: "언어·결제 장벽 해소 기준 · 출시 후 측정 예정" },
       {
         value: "≥95%",
         kind: "goal",
@@ -471,13 +542,13 @@ export const projects: Project[] = [
         "학위 과정 자체는 국내에서 이미 검증돼 있었습니다 - UBION 국내 학점은행제 누적 수강생 15,000+, 한국 학위 취득 비중 70.7%, 평균 취득 기간 18개월. 과제는 이 과정을 외국인에게 여는 '입구'를 새로 만드는 일이었고, 그 입구에서 가장 먼저 막힐 곳은 가입과 결제였습니다.",
       coreChallenge: "핵심 페인포인트",
       coreChallengeDetail:
-        "국내 서비스 구조를 그대로 열면 외국인 학습자는 네 가지 구조적 장벽에 부딪힙니다 - ① 언어 장벽(플랫폼이 한국어 전용이라 가입~수료 전 과정을 읽을 수 없음), ② 입학 절차의 불투명성(학력 인정 기준·서류·기간 미명시), ③ 결제 장벽(원화·국내 카드만 지원해 해외 결제 불가), ④ 수료 후 인증 불확실성. 그중 ‘언어·결제’는 가입→결제 전환을 직접 가로막을 가장 큰 손실 구간으로 판단했습니다.",
+        "국내 서비스 구조를 그대로 열면 외국인 학습자는 네 가지 구조적 장벽에 부딪힙니다.\n\n① 언어 장벽(플랫폼이 한국어 전용이라 가입~수료 전 과정을 읽을 수 없음)\n② 입학 절차의 불투명성(학력 인정 기준·서류·기간 미명시)\n③ 결제 장벽(원화·국내 카드만 지원해 해외 결제 불가)\n④ 수료 후 인증 불확실성. 그중 ‘언어·결제’는 가입→결제 전환을 직접 가로막을 가장 큰 손실 구간으로 판단",
     },
     approach: [
       {
         step: 1,
         title: "리서치",
-        desc: "국내·해외 로우 데이터, 재외교포·유학생 인터뷰, 경쟁 서비스 분석으로 5개 페르소나와 4대 장벽 도출",
+        desc: "국내·해외 로우 데이터, 유학생 인터뷰, 경쟁 서비스 분석으로 5개 페르소나와 4대 장벽 도출",
       },
       {
         step: 2,
@@ -486,7 +557,7 @@ export const projects: Project[] = [
       },
       { step: 3, title: "IA·권한", desc: "4개 사용자 티어 권한 매트릭스 설계, 개인(B2C)·기관(B2B) 분기" },
       { step: 4, title: "기능 정의", desc: "화면별 상태(Variants)와 예외(Edge) 케이스까지 명세" },
-      { step: 5, title: "i18n·핸드오프", desc: "다국어 설계 원칙 정립 + Figma 컴포넌트 스펙 전달" },
+      { step: 5, title: "i18n", desc: "다국어 설계 원칙 정립" },
     ],
     journeyImage: {
       image: "/img/works/gcb-ujm.jpg",
@@ -584,7 +655,7 @@ export const projects: Project[] = [
     reflection: [
       {
         title: "배운 것",
-        body: "글로벌 서비스는 번역으로 끝나지 않았습니다. 거주 국가에 따라 언어·결제·인증·권한이 줄줄이 달라져서, 다국어는 나중에 붙이는 기능이 될 수 없고 처음부터 구조에 넣어야 했습니다.",
+        body: "글로벌 서비스는 번역으로 끝나지 않았습니다. 거주 국가에 따라 언어·결제·인증·권한이 달라져서, 다국어는 나중에 붙이는 기능이 될 수 없고 처음부터 구조에 넣어야 했습니다.",
       },
       {
         title: "해결하지 못한 것",
@@ -779,6 +850,7 @@ export const projects: Project[] = [
     category: "B2B UX Service",
     client: "SDT Inc.",
     tags: ["Design System", "Design Token", "Publishing", "Figma"],
+    keywords: "Design System · Design Token · Publishing · Figma",
     year: "2023",
     role: "Product Designer · 디자인 2인 중 1인 / 퍼블리싱 1인",
     // 아래 세 칸은 채우면 덱에 나타나고, 비어 있으면 숨겨집니다 (/portfolio-deck?guide=1 로 자리 미리보기)
@@ -817,7 +889,7 @@ export const projects: Project[] = [
       },
     ],
     heroContext:
-      "디자인과 퍼블리싱을 같이 하다 보니, 넘긴 화면이 코드에서 어디서 달라지는지 매번 직접 봤습니다. 그 간극을 줄이는 시스템을 처음부터 만들었습니다.",
+      "디자인과 퍼블리싱을 같이 하다 보니, 넘긴 화면이 코드에서 어디서 달라지는지 알게 됐고, 그 간극을 줄이기 위해 디자인 시스템을 제작하게 되었습니다. 이 작업은 사내 디자인 시스템으로 잘 자리 잡게 되어 3가지의 서비스 디자인에 활용하게 되었습니다.",
     metrics: [
       { value: "0→1", kind: "result", label: "사내 최초 디자인 시스템 구축", sub: "토큰·컴포넌트·코드 매핑까지 정립" },
       { value: "40종+", kind: "result", label: "Atomic 컴포넌트 체계", sub: "버튼·인풋·테이블·모달 등 공통 구성" },
@@ -872,7 +944,7 @@ export const projects: Project[] = [
       },
       {
         area: "영역 2",
-        areaTitle: "디자인과 코드의 컴포넌트 이름·구조를 1:1로 맞춘 핸드오프",
+        areaTitle: "디자인과 코드의 컴포넌트 구조를 통일",
         items: [
           {
             icon: "현황",
@@ -948,7 +1020,7 @@ export const projects: Project[] = [
     reflection: [
       {
         title: "배운 것",
-        body: "세 제품이 같은 토큰과 컴포넌트를 계속 가져다 쓰는 걸 보며, 디자인 시스템은 만들 때보다 쓰일 때 값어치가 생긴다는 걸 배웠습니다.",
+        body: "세 제품이 같은 토큰과 컴포넌트를 계속 가져다 쓰는 걸 보며, 디자인 시스템은 만들 때보다 쓰일 때 의미가 생긴다는 걸 배웠습니다.",
       },
       {
         title: "해결하지 못한 것",
@@ -973,7 +1045,15 @@ export const projects: Project[] = [
     client: "SDT Inc. (SDT CLOUD)",
     tags: ["B2B", "MLOps", "Dashboard", "Data Viz"],
     year: "2024",
-    role: "Product Designer / Planning",
+    role: "Product Designer",
+    keywords: "Design System · Design · Publishing · Figma",
+    summaryImage: "/img/works/cloud-summary.jpg",
+    summaryDecisions: [
+      "흩어진 장비·데이터·모델을 하나의 노드 그래프로 (4 in 1 Mono Repo 도입에 맞춘 대시보드 IA)",
+      "한 화면에서 여러 데이터를 모니터링·제어하기",
+      "시스템이 복잡한 만큼 화면은 단순한 모듈형 라이트 UI로",
+      "노드·차트·폼 컴포넌트 표준화한 디자인시스템 정립",
+    ],
     metrics: [
       {
         value: "4 in 1",
@@ -1542,6 +1622,7 @@ export const projects: Project[] = [
     category: "B2B UX Service",
     client: "SDT Inc.",
     tags: ["UX", "B2B", "Dashboard", "Data Viz"],
+    keywords: "UX · B2B · Dashboard · Data Viz",
     year: "2025",
     role: "Product Designer (2인 중 1인)",
     // 아래 세 칸은 채우면 덱에 나타나고, 비어 있으면 숨겨집니다 (/portfolio-deck?guide=1 로 자리 미리보기)
@@ -1575,7 +1656,7 @@ export const projects: Project[] = [
       },
     ],
     heroContext:
-      "SDT 디자인 시스템을 산업 관제 도메인으로 확장한 작업입니다. 24시간 켜 두는 관제 화면이라, 경보 색만 보고도 무엇부터 처리할지 알 수 있게 하는 것을 기준으로 삼았습니다.",
+      "DTS는 분산 온도 측정(Distributed Temperature Sensing) 시스템으로, 실시간 온도 감지를 해 현장 위험을 먼저 알리는 관제 서비스입니다. 예를 들어, 큰 연기가 발생하기 전 작은 불씨로 국소적으로 온도가 상승할 경우에도 이를 빠르게 감지해 산불 같은 잠재적인 사고를 조기에 차단할 수 있습니다.\n\nSDT 디자인 시스템을 산업 관제 시스템 디자인에 확장 적용한 작업입니다. 24시간 켜 두는 관제 화면이기 때문에, 경보 색만 보고도 무엇부터 처리할지 알 수 있게 하는 것을 기준으로 삼았습니다.",
     metrics: [
       { value: "4단계", kind: "result", label: "경보 위계 색 체계화", sub: "정상 상태 위에 관심·주의·경계·심각 4단계를 전 컴포넌트에 통일" },
       { value: "5종 팝업", kind: "result", label: "맥락 유지형 Section popup", sub: "페이지 전환 없이 섹션 상세 확인" },

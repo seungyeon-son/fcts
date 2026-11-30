@@ -11,6 +11,7 @@ import React from "react";
 import { useSearchParams } from "next/navigation";
 import styled, { createGlobalStyle } from "styled-components";
 import { projects, type Project } from "@/data/projects";
+import { career, careerLabel, domain, headline, intro, skills } from "@/data/profile";
 
 /* ════════════════ tokens ════════════════ */
 const C = {
@@ -30,14 +31,8 @@ const PX = 120; // 좌우 여백
 
 // 대표작 4개는 케이스 스터디, 나머지는 1장 요약
 const DEEP = ["lxp-mobile-login", "global-credit-bank", "dts-temperature-monitoring", "b2b-design-system"];
-const OTHER = [
-  "cx-ai-chatbot",
-  "mlops-b2b-dashboard",
-  "humanities-lecture",
-  "sunnano-website-renewal",
-  "fatima-franciscan-renewal",
-  "klairs-cosmetics-renewal",
-];
+// PDF(2026.11) 기준 7개 작업. 사이트 /works에는 나머지 프로젝트도 계속 노출된다
+const OTHER = ["cx-ai-chatbot", "lxp-smart-attendance", "mlops-b2b-dashboard"];
 
 const bySlug = (s: string) => projects.find((p) => p.slug === s) as Project;
 const deep = DEEP.map(bySlug);
@@ -136,13 +131,6 @@ const Eyebrow = styled.div<{ $c?: string }>`
   text-transform: uppercase;
   color: ${({ $c }) => $c ?? C.accent};
   margin-bottom: 20px;
-  &::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-  }
 `;
 const H1 = styled.h1`
   font-size: 64px;
@@ -249,94 +237,45 @@ const CoverWrap = styled.div`
   padding: 110px ${PX}px 100px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
 `;
 const CoverTitle = styled.div`
+  margin-top: 110px;
   font-size: 150px;
   font-weight: 800;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.045em;
-  color: ${C.dark};
-  em {
-    font-style: normal;
-    color: ${C.accent};
-  }
+  color: ${C.ink};
 `;
-const FctsRow = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid ${C.line};
-  padding-top: 28px;
-  gap: 32px;
-  div b {
-    display: block;
-    font-size: 22px;
-    font-weight: 800;
-    margin-bottom: 6px;
-    color: ${C.ink};
-  }
-  div span {
-    font-size: 16px;
-    color: ${C.muted};
-    line-height: 1.5;
-  }
-`;
-const fcts = [
-  ["F", "Function", "사용자의 문제를 해결하는 실질적인 기능 정의"],
-  ["C", "Concept", "논리적 근거를 바탕으로 세워진 디자인 전략"],
-  ["T", "Token", "디자인과 개발을 잇는 최소 단위의 약속"],
-  ["S", "System", "지속 가능하고 확장 가능한 프로덕트의 질서"],
-];
 function Cover() {
   return (
     <CoverWrap>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, color: C.muted, letterSpacing: "0.08em" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, color: C.muted, letterSpacing: "0.04em" }}>
         <span>
-          <b style={{ color: C.ink }}>PRODUCT DESIGNER PORTFOLIO</b>&nbsp;&nbsp;2026
+          <b style={{ color: C.ink, letterSpacing: "0.1em" }}>PRODUCT DESIGNER PORTFOLIO</b>&nbsp;&nbsp;2026
         </span>
-        <span>B2B SaaS · B2C Service · Web Service</span>
+        <span>B2B SaaS / B2C Service / Web Service</span>
       </div>
-      <div>
-        <CoverTitle>
-          From Complex
-          <br />
-          to Simple<em>.</em>
-        </CoverTitle>
-        <div style={{ marginTop: 44, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
-          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.45, color: C.ink }}>
-            화면을 만들기 전에,
-            <br />
-            구조를 먼저 설계합니다.
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-0.02em" }}>손승연</div>
-            <div style={{ fontSize: 20, color: C.muted, marginTop: 4 }}>Product Designer · 6년차</div>
-          </div>
-        </div>
+      <CoverTitle>
+        From Complex
+        <br />
+        to Simple
+      </CoverTitle>
+      <div style={{ marginTop: "auto", fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.6, color: C.ink }}>
+        복잡함을 단순함으로.
+        <br />
+        질서를 세우는 디자이너 손승연입니다.
       </div>
-      <FctsRow>
-        {fcts.map(([l, n, d]) => (
-          <div key={l}>
-            <b>
-              {l}
-              <span style={{ fontSize: 16, fontWeight: 500, color: C.muted, marginLeft: 10 }}>{n}</span>
-            </b>
-            <span>{d}</span>
-          </div>
-        ))}
-      </FctsRow>
     </CoverWrap>
   );
 }
 
 /* ════════════════ 2. profile ════════════════ */
-const skills = ["Figma", "Adobe Illustrator", "Framer", "HTML/CSS", "React", "Git", "UX Research", "Design System", "Prototyping", "AutoCAD"];
 const InfoRow = styled.div`
   display: grid;
-  grid-template-columns: 140px 1fr;
-  padding: 26px 0;
+  grid-template-columns: 146px 1fr;
+  padding: 28px 0;
   border-top: 1px solid ${C.line};
-  font-size: 20px;
+  font-size: 21px;
   line-height: 1.6;
   color: ${C.ink};
   & > span:first-child {
@@ -349,33 +288,40 @@ const InfoRow = styled.div`
 `;
 function Profile() {
   return (
-    <Body style={{ flexDirection: "row", gap: 120, alignItems: "center" }}>
-      <div style={{ flex: "0 0 860px" }}>
+    <Body style={{ flexDirection: "row", gap: 120 }}>
+      <div style={{ flex: "0 0 860px", display: "flex", flexDirection: "column" }}>
         <Eyebrow>About</Eyebrow>
         <H1>
-          화면을 만들기 전에,
+          {headline[0]}
           <br />
-          구조를 먼저 설계합니다.
+          {headline[1]}
         </H1>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 16, margin: "40px 0 28px" }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 14, margin: "150px 0 28px" }}>
           <span style={{ fontSize: 34, fontWeight: 700 }}>손승연</span>
-          <span style={{ fontSize: 20, color: C.accent, fontWeight: 600 }}>Product Designer</span>
+          <span style={{ fontSize: 20, color: C.muted, fontWeight: 600 }}>Product Designer</span>
         </div>
-        <P $size={21}>
-          산업용 IoT 대시보드부터 글로벌 에듀테크 서비스까지, 저는 늘 한 가지를 먼저 묻습니다.
-          {"\n"}“이 사용자는 지금 무엇을 판단해야 하는가.”
-          {"\n\n"}복잡한 정보를 사용자가 이해하는 순서로 다시 짜고, 디자인 시스템으로 팀이 같은 기준 위에서 만들게 합니다.
-          만든 화면이 개발과 운영에서도 그대로 쓰이도록 시스템까지 같이 만듭니다.
-        </P>
+        <P $size={20}>{intro.join("\n")}</P>
       </div>
-      <div style={{ flex: 1 }}>
-        <InfoRow>
-          <span>CAREER</span>
-          <span>6년차 Product Designer</span>
-        </InfoRow>
+      <div style={{ flex: 1, paddingTop: 48 }}>
         <InfoRow>
           <span>DOMAIN</span>
-          <span>B2B SaaS · B2C Service · Web Service</span>
+          <span>{domain}</span>
+        </InfoRow>
+        <InfoRow>
+          <span>CAREER</span>
+          <span>
+            {careerLabel()} Product Designer
+            <div style={{ marginTop: 18, background: "#F8F8F7", borderRadius: 16, padding: "28px 40px", display: "flex", flexDirection: "column", gap: 22 }}>
+              {career.map((c) => (
+                <div key={c.period} style={{ fontSize: 16, lineHeight: 1.6 }}>
+                  <div style={{ color: C.muted }}>{c.period}</div>
+                  <div>
+                    <b style={{ fontWeight: 700 }}>{c.org}</b>&nbsp;&nbsp;{c.team}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </span>
         </InfoRow>
         <InfoRow>
           <span>SKILLS</span>
@@ -413,10 +359,10 @@ const values = [
   [
     "코드까지 이어지게 만듭니다",
     "퍼블리싱과 React 컴포넌트를 직접 작성한 경험으로 개발 제약 안에서 설계합니다. 토큰과 컴포넌트를 코드와 맞춰, 핸드오프에서 새는 비용을 줄입니다.",
-    "SDT Design System · Dear Klairs",
+    "SDT Design System · SDT CLOUD",
   ],
 ];
-const steps = ["Overview", "Research & Strategy", "Concept", "Design System", "Deliverables", "Guide & QA"];
+const steps = ["Overview", "Research & Strategy", "Concept", "Design", "Deliverables", "Guide & QA"];
 function Values() {
   return (
     <Body>
@@ -424,11 +370,13 @@ function Values() {
       <H2>이렇게 일합니다</H2>
       <div style={{ marginTop: 64, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
         {values.map(([t, d, ref], i) => (
-          <div key={t} style={{ background: C.gray, borderRadius: 8, padding: "48px 44px", minHeight: 480, display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: i === 0 ? C.accent : C.muted, letterSpacing: "0.1em" }}>{num(i + 1)}</div>
+          <div key={t} style={{ background: "#F8F8F7", border: `1px solid ${C.gray2}`, borderRadius: 8, padding: "48px 44px", minHeight: 480, display: "flex", flexDirection: "column" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: C.accent, letterSpacing: "0.1em" }}>{num(i + 1)}</div>
             <H3 style={{ margin: "32px 0 24px", fontSize: 32 }}>{t}</H3>
             <P $size={21}>{d}</P>
-            <div style={{ marginTop: "auto", paddingTop: 24, fontSize: 15, color: C.muted, borderTop: `1px solid ${C.line}` }}>관련 사례 · {ref}</div>
+            <div style={{ marginTop: "auto", paddingTop: 24, fontSize: 15, color: C.muted, borderTop: `1px solid ${C.line}` }}>
+              관련 사례&nbsp;&nbsp;<span style={{ color: C.body }}>{ref}</span>
+            </div>
           </div>
         ))}
       </div>
@@ -477,7 +425,7 @@ function Contents({ pages }: { pages: Record<string, number> }) {
         <H2>
           복잡함을 단순하게 푼
           <br />
-          10개의 작업
+          {deep.length + other.length}개의 작업
         </H2>
         <P $size={19} style={{ marginTop: 24 }}>
           대표작 {deep.length}개는 문제 정의부터 핵심 결정, 최종 화면, 회고까지 케이스 스터디로 정리했고, 나머지 {other.length}개는 한 장으로
@@ -957,66 +905,70 @@ function Reflection({ p }: { p: Project }) {
 
 /* ════════════════ other works: summary ════════════════ */
 function Summary({ p, no }: { p: Project; no: number }) {
-  const shots = p.designHighlights.filter((h) => h.image).slice(0, 1);
+  const shot = p.summaryImage ?? p.designHighlights.find((h) => h.image)?.image ?? p.coverImage;
+  const decisions = p.summaryDecisions ?? p.keyDecisions.map((k) => k.areaTitle);
   return (
-    <Body style={{ flexDirection: "row", gap: 80 }}>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 20 }}>
-          <span style={{ fontSize: 56, fontWeight: 800, color: C.gray2, letterSpacing: "-0.04em" }}>{num(no)}</span>
-          <Eyebrow style={{ marginBottom: 0 }}>
-            {p.category} · {p.year}
-          </Eyebrow>
-        </div>
-        <div style={{ fontSize: 22, fontWeight: 600, color: C.muted, margin: "18px 0 10px" }}>{p.subtitle}</div>
-        <H2 style={{ fontSize: 40 }}><Lines text={p.title} /></H2>
-        <P $size={17.5} style={{ marginTop: 20 }}>
-          {p.problemContext.coreChallengeDetail}
-        </P>
-        <div style={{ marginTop: 28 }}>
-          <Label>핵심 결정</Label>
-          {p.keyDecisions.map((k, i) => (
-            <div key={k.areaTitle} style={{ display: "flex", gap: 14, padding: "10px 0", borderTop: `1px solid ${C.line}`, fontSize: 18, fontWeight: 600 }}>
-              <span style={{ color: C.accent, fontSize: 15, paddingTop: 2 }}>{num(i + 1)}</span>
-              {k.areaTitle}
+    <>
+      <div style={{ position: "absolute", top: 120, bottom: 56, left: 1000, right: 0, display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={shot} alt="" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", objectPosition: "right center" }} />
+      </div>
+      <Body style={{ right: 960, bottom: 80 }}>
+        <div style={{ fontSize: 56, fontWeight: 800, color: C.gray2, letterSpacing: "-0.04em", lineHeight: 1 }}>{num(no)}</div>
+        <H1 style={{ fontSize: 64, margin: "28px 0 22px", whiteSpace: "nowrap" }}>{p.subtitle}</H1>
+        <Eyebrow>
+          {p.client.split(" (")[0]} · {p.category} · {p.year}
+        </Eyebrow>
+        <div style={{ fontSize: 20, fontWeight: 600, color: C.ink, marginBottom: 16 }}>{p.title.replace(/\n/g, " ")}</div>
+        <P $size={18}>{p.summary ?? p.problemContext.coreChallengeDetail}</P>
+        <div style={{ marginTop: 32 }}>
+          <div style={{ fontSize: 15, color: C.muted, marginBottom: 10 }}>핵심 결정</div>
+          {decisions.map((d, i) => (
+            <div key={d} style={{ display: "flex", gap: 14, padding: "11px 0", borderTop: `1px solid ${C.line}`, fontSize: 18, fontWeight: 600 }}>
+              <span style={{ color: C.accent, fontSize: 16, paddingTop: 2 }}>{num(i + 1)}</span>
+              {d}
             </div>
           ))}
         </div>
-        <div style={{ marginTop: "auto" }}>
-          <Meta style={{ fontSize: 16, rowGap: 8 }}>
+        <div style={{ marginTop: "auto", paddingTop: 22, borderTop: `1px solid ${C.line}` }}>
+          <Meta style={{ fontSize: 18, rowGap: 10 }}>
             <span>CLIENT</span>
             <span>{p.client}</span>
             <span>ROLE</span>
             <span>{p.role}</span>
+            {p.keywords && (
+              <>
+                <span>KEYWORDS</span>
+                <span>{p.keywords}</span>
+              </>
+            )}
           </Meta>
         </div>
-      </div>
-      <div style={{ flex: "0 0 820px", display: "flex", flexDirection: "column", gap: 20 }}>
-        <div style={{ flex: 1, minHeight: 0 }}>
-          <Img className={shots.length ? "" : "cover"} $bg={C.gray2}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shots[0]?.image ?? p.coverImage} alt="" />
-          </Img>
-        </div>
-        <Metrics p={p} compact />
-      </div>
-    </Body>
+      </Body>
+    </>
   );
 }
 
 /* ════════════════ closing ════════════════ */
 function Closing() {
   return (
-    <div style={{ position: "absolute", inset: 0, padding: `0 ${PX}px`, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-      <Eyebrow $c={C.accent}>Thank you</Eyebrow>
-      <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.03em", color: "#fff" }}>
-        긴 포트폴리오를 읽어 주셔서 감사합니다.
+    <div style={{ position: "absolute", inset: 0, padding: `0 ${PX}px 96px`, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+      <div style={{ marginBottom: "auto", marginTop: 410 }}>
+        <Eyebrow $c={C.accent}>Thank you</Eyebrow>
+        <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.03em", color: "#fff" }}>읽어 주셔서 감사합니다.</div>
       </div>
-      <div style={{ marginTop: 24, fontSize: 28, lineHeight: 1.5, color: "rgba(255,255,255,0.7)" }}>
-        더 궁금한 내용이 있다면 면접에서 더 자세히 말씀드리겠습니다.
-      </div>
-      <div style={{ marginTop: 72, display: "grid", gridTemplateColumns: "repeat(3, auto)", justifyContent: "start", columnGap: 96, fontSize: 22, color: "#fff" }}>
+      <div
+        style={{
+          paddingTop: 44,
+          borderTop: "1px solid rgba(255,255,255,0.12)",
+          display: "grid",
+          gridTemplateColumns: "repeat(3, 1fr)",
+          fontSize: 21,
+          color: "#fff",
+        }}
+      >
         <div>
-          <Label style={{ color: "rgba(255,255,255,0.5)" }}>Name</Label>손승연 · Product Designer
+          <Label style={{ color: "rgba(255,255,255,0.5)" }}>Name</Label>손승연&nbsp;&nbsp;<span style={{ color: "rgba(255,255,255,0.55)" }}>Product Designer</span>
         </div>
         <div>
           <Label style={{ color: "rgba(255,255,255,0.5)" }}>E-mail</Label>au1gust8@gmail.com
