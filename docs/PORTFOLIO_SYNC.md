@@ -33,6 +33,7 @@ _최종 업데이트: 2026-11-30_
 - 대지 이름 `[노션 초안] {주차} {프로젝트} · {케이스}` 로 이미 추가했는지 판단한다 (같은 이름이 있으면 건너뜀).
 - 스크립트: `docs/figma/add-notion-draft.js` (CASE·SLOT만 채워 use_figma로 실행). 완성된 덱 대지는 건드리지 않는다.
 - 사용자가 Figma에서 다듬고 덱 줄로 옮기는 것이 PDF 반영이다.
+- 분량이 많은 케이스는 사용자가 요청하면 서술형(SDT Design System 케이스 27~33 대지를 복제한 6장: 표지·Problem·Key Decision·Final UI 2장·Outcome)으로 만든다. 예: `NOTION DRAFTS · 서술형` 줄(y=5800)의 LXP 앱 디자인 시스템 초안.
 
 **② 사이트 데이터 (아래 반영 조건을 만족한 행만)**
 
